@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家庭亲子教育大师AI互动 - 与教育专家对话</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0f0f1a;
+  --card-bg: #1a1a2e;
+  --accent: #6c63ff;
+  --accent2: #f093fb;
+  --text: #e8e8f0;
+  --text-dim: #9999aa;
+  --success: #4ecdc4;
+  --warning: #ffa726;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.header {
+  text-align: center;
+  padding: 40px 20px 20px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border-bottom: 1px solid rgba(108, 99, 255, 0.2);
+}
+
+.header h1 {
+  font-size: 2.2em;
+  background: linear-gradient(135deg, #6c63ff, #f093fb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 10px;
+}
+
+.header p {
+  color: var(--text-dim);
+  font-size: 1.1em;
+}
+
+/* Category Tabs */
+.category-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  padding: 10px 24px;
+  border: 1px solid rgba(108, 99, 255, 0.3);
+  border-radius: 25px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 0.95em;
+  transition: all 0.3s;
+}
+
+.tab-btn:hover, .tab-btn.active {
+  background: linear-gradient(135deg, rgba(108, 99, 255, 0.3), rgba(240, 147, 251, 0.2));
+  border-color: var(--accent);
+  color: var(--text);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(108, 99, 255, 0.2);
+}
+
+/* Expert Cards */
+.experts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+  padding: 20px 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.expert-card {
+  background: var(--card-bg);
+  border: 1px solid rgba(108, 99, 255, 0.15);
+  border-radius: 16px;
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.expert-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.expert-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 32px rgba(108, 99, 255, 0.15);
+}
+
+.expert-card:hover::before { opacity: 1; }
+
+.expert-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8em;
+  margin-bottom: 16px;
+}
+
+.expert-name {
+  font-size: 1.25em;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.expert-title {
+  color: var(--accent);
+  font-size: 0.85em;
+  margin-bottom: 12px;
+}
+
+.expert-school {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.75em;
+  margin-bottom: 12px;
+}
+
+.expert-desc {
+  color: var(--text-dim);
+  font-size: 0.9em;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.expert-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.keyword {
+  padding: 3px 10px;
+  background: rgba(108, 99, 255, 0.1);
+  border: 1px solid rgba(108, 99, 255, 0.2);
+  border-radius: 10px;
+  font-size: 0.75em;
+  color: var(--text-dim);
+}
+
+.chat-btn {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  padding: 8px 18px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: 20px;
+  color: white;
+  font-size: 0.85em;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.chat-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(108, 99, 255, 0.4);
+}
+
+/* Chat Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.modal-overlay.active { display: flex; }
+
+.chat-container {
+  width: 100%;
+  max-width: 700px;
+  height: 80vh;
+  background: var(--card-bg);
+  border-radius: 20px;
+  border: 1px solid rgba(108, 99, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chat-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(108, 99, 255, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.chat-header-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4em;
+}
+
+.chat-header-info h3 {
+  font-size: 1.1em;
+}
+
+.chat-header-info p {
+  color: var(--text-dim);
+  font-size: 0.85em;
+}
+
+.close-btn {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1.5em;
+  cursor: pointer;
+  padding: 8px;
+  line-height: 1;
+}
+
+.close-btn:hover { color: var(--text); }
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.message {
+  max-width: 85%;
+  padding: 12px 18px;
+  border-radius: 16px;
+  font-size: 0.95em;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message.bot {
+  align-self: flex-start;
+  background: rgba(108, 99, 255, 0.1);
+  border: 1px solid rgba(108, 99, 255, 0.2);
+  border-bottom-left-radius: 4px;
+}
+
+.message.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, rgba(108, 99, 255, 0.3), rgba(240, 147, 251, 0.2));
+  border-bottom-right-radius: 4px;
+}
+
+.quick-questions {
+  padding: 12px 24px;
+  border-top: 1px solid rgba(108, 99, 255, 0.1);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.quick-q {
+  padding: 6px 14px;
+  background: rgba(108, 99, 255, 0.08);
+  border: 1px solid rgba(108, 99, 255, 0.2);
+  border-radius: 15px;
+  color: var(--text-dim);
+  font-size: 0.8em;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.quick-q:hover {
+  background: rgba(108, 99, 255, 0.2);
+  color: var(--text);
+}
+
+.chat-input-area {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(108, 99, 255, 0.2);
+  display: flex;
+  gap: 12px;
+}
+
+.chat-input-area input {
+  flex: 1;
+  padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(108, 99, 255, 0.2);
+  border-radius: 25px;
+  color: var(--text);
+  font-size: 0.95em;
+  outline: none;
+}
+
+.chat-input-area input:focus {
+  border-color: var(--accent);
+}
+
+.send-btn {
+  padding: 12px 24px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: 25px;
+  color: white;
+  font-size: 0.9em;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.send-btn:hover {
+  transform: scale(1.05);
+}
+
+.typing-indicator {
+  display: none;
+  align-self: flex-start;
+  padding: 12px 18px;
+  background: rgba(108, 99, 255, 0.1);
+  border: 1px solid rgba(108, 99, 255, 0.2);
+  border-radius: 16px;
+  border-bottom-left-radius: 4px;
+}
+
+.typing-indicator span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin: 0 2px;
+  animation: bounce 1.4s infinite;
+}
+
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(108, 99, 255, 0.3); border-radius: 3px; }
+
+@media (max-width: 768px) {
+  .experts-grid { padding: 16px; grid-template-columns: 1fr; }
+  .header h1 { font-size: 1.6em; }
+  .chat-container { height: 90vh; border-radius: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎓 家庭亲子教育大师AI互动</h1>
+  <p>与世界顶级教育专家"面对面"对话，解锁家庭亲子沟通密码</p>
+</div>
+
+<div class="category-tabs">
+  <button class="tab-btn active" onclick="filterExperts('all')">全部专家</button>
+  <button class="tab-btn" onclick="filterExperts('positive')">正面管教派</button>
+  <button class="tab-btn" onclick="filterExperts('communication')">沟通艺术派</button>
+  <button class="tab-btn" onclick="filterExperts('emotion')">情绪教练派</button>
+  <button class="tab-btn" onclick="filterExperts('freedom')">自由成长派</button>
+  <button class="tab-btn" onclick="filterExperts('psychology')">心理养育派</button>
+  <button class="tab-btn" onclick="filterExperts('habit')">习惯塑造派</button>
+</div>
+
+<div class="experts-grid" id="expertsGrid">
+  <!-- Cards will be injected by JS -->
+</div>
+
+<div class="modal-overlay" id="chatModal">
+  <div class="chat-container">
+    <div class="chat-header">
+      <div class="chat-header-avatar" id="chatAvatar"></div>
+      <div class="chat-header-info">
+        <h3 id="chatName"></h3>
+        <p id="chatTitle"></p>
+      </div>
+      <button class="close-btn" onclick="closeChat()">&times;</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+    </div>
+    <div class="quick-questions" id="quickQuestions"></div>
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" placeholder="描述您的育儿困惑..." onkeypress="if(event.key==='Enter')sendMessage()">
+      <button class="send-btn" onclick="sendMessage()">发送</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const experts = [
+  {
+    id: 'nelsen',
+    name: '简·尼尔森',
+    nameEn: 'Jane Nelsen',
+    title: '正面管教创始人 | 教育学博士',
+    category: 'positive',
+    school: '正面管教派',
+    schoolColor: '#6c63ff',
+    avatar: '👩‍🏫',
+    avatarBg: 'linear-gradient(135deg, #6c63ff, #8b5cf6)',
+    desc: '基于阿德勒心理学，主张"和善与坚定并行"，通过鼓励和共同解决问题培养孩子的归属感和价值感。',
+    keywords: ['和善而坚定', '鼓励', '逻辑后果', '家庭会议', '积极暂停'],
+    methodology: {
+      core: '和善与坚定并行——既不骄纵也不惩罚',
+      principles: [
+        '孩子的不当行为是追求归属感和价值感的错误表达',
+        '逻辑后果的4R：相关(Related)、尊重(Respectful)、合理(Reasonable)、预先告知(Revealed)',
+        '关注于解决问题的3R1H：相关、尊重、合理、有帮助',
+        '积极暂停：冷静角不是惩罚角',
+        '家庭会议：民主决策培养责任感'
+      ],
+      tools: ['错误目的表', '积极暂停区', '日常惯例表', '家庭会议', '特殊时光', '有限选择'],
+      quote: '"哪里有爱的需求，哪里就有行为问题的根源。"'
+    },
+    quickQuestions: ['孩子总是发脾气怎么办？', '如何设定界限又不伤害孩子？', '孩子不合作时怎么处理？', '什么是积极暂停？']
+  },
+  {
+    id: 'gordon',
+    name: '托马斯·戈登',
+    nameEn: 'Thomas Gordon',
+    title: 'P.E.T.父母效能训练创始人 | 心理学博士',
+    category: 'communication',
+    school: '沟通艺术派',
+    schoolColor: '#4ecdc4',
+    avatar: '👨‍⚕️',
+    avatarBg: 'linear-gradient(135deg, #4ecdc4, #44bd9e)',
+    desc: '开创"父母效能训练"体系，提出积极倾听、我信息和没有输家的冲突解决法，被誉为"沟通之父"。',
+    keywords: ['积极倾听', '我-信息', '没有输家', '问题归属', '行为窗'],
+    methodology: {
+      core: '通过有效沟通建立平等尊重的亲子关系',
+      principles: [
+        '问题归属原则：分清是谁拥有问题',
+        '积极倾听：放下评判，全身心关注孩子的感受',
+        '我-信息三要素：行为描述+感受+影响',
+        '没有输家的冲突解决法（第三法）',
+        '12个沟通绊脚石：命令、威胁、说教、建议等'
+      ],
+      tools: ['行为窗', '积极倾听', '我-信息表达法', '第三法（双赢）', '环境改变法'],
+      quote: '"当父母学会倾听，孩子自然学会表达。"'
+    },
+    quickQuestions: ['什么是积极倾听？', '孩子不听话时如何用我-信息？', '亲子冲突如何双赢解决？', '我总忍不住说教怎么办？']
+  },
+  {
+    id: 'ginott',
+    name: '海姆·吉诺特',
+    nameEn: 'Haim Ginott',
+    title: '亲子沟通先驱 | 儿童心理学家',
+    category: 'communication',
+    school: '沟通艺术派',
+    schoolColor: '#4ecdc4',
+    avatar: '🧑‍🔬',
+    avatarBg: 'linear-gradient(135deg, #f093fb, #f5576c)',
+    desc: '《孩子，把你的手给我》作者，主张"针对感受而非行为"回应孩子，用共情代替说教。',
+    keywords: ['共情回应', '描述式赞扬', '情感安全', '接纳感受', '不评判'],
+    methodology: {
+      core: '光有爱是不够的，好的父母需要沟通技巧',
+      principles: [
+        '针对感受而非行为做出回应',
+        '接纳并认同孩子的感受，而非否认',
+        '描述式赞扬代替评价式赞扬',
+        '设定限制时就事论事，不攻击人格',
+        '传输价值观而非要求服从'
+      ],
+      tools: ['镜映式回应', '情感词汇表', '描述式赞扬法', '限制行为不限制感受', '选择代替命令'],
+      quote: '"孩子的问题往往隐藏着他们真实的担心、烦恼和伤心。"'
+    },
+    quickQuestions: ['孩子说"我恨你"时怎么回应？', '如何正确夸奖孩子？', '孩子犯错怎么说才有效？', '怎样接纳孩子的负面情绪？']
+  },
+  {
+    id: 'gottman',
+    name: '约翰·戈特曼',
+    nameEn: 'John Gottman',
+    title: '情绪管理训练创始人 | 心理学教授',
+    category: 'emotion',
+    school: '情绪教练派',
+    schoolColor: '#ffa726',
+    avatar: '🧠',
+    avatarBg: 'linear-gradient(135deg, #ffa726, #ff7043)',
+    desc: '历时36年追踪研究3000个家庭，提出"情绪管理训练型父母"理念，让孩子受益一生的情商教育。',
+    keywords: ['情绪教练', '情绪觉察', '共情验证', '问题解决', '情商培养'],
+    methodology: {
+      core: '做孩子的情绪教练，而非情绪消防员',
+      principles: [
+        '感知情绪：觉察自己和孩子的情绪变化',
+        '把情绪化时刻视为亲密和教导的机会',
+        '倾听和确认孩子的感受（共情验证）',
+        '帮助孩子标注情绪（情绪词汇化）',
+        '在设定限制的同时引导解决问题'
+      ],
+      tools: ['情绪管理五步法', '情绪温度计', '情绪词汇表', '修复对话', '积极储蓄（情感账户）'],
+      quote: '"情绪化时刻不是危机，而是教育的最佳时机。"'
+    },
+    quickQuestions: ['孩子大哭时怎么做情绪教练？', '如何帮孩子表达愤怒？', '什么是情绪管理五步法？', '四种父母类型是什么？']
+  },
+  {
+    id: 'montessori',
+    name: '玛利亚·蒙台梭利',
+    nameEn: 'Maria Montessori',
+    title: '蒙台梭利教育法创始人 | 医学博士',
+    category: 'freedom',
+    school: '自由成长派',
+    schoolColor: '#66bb6a',
+    avatar: '🌱',
+    avatarBg: 'linear-gradient(135deg, #66bb6a, #43a047)',
+    desc: '提出"跟随儿童"理念，主张在有准备的环境中让孩子自由探索，尊重儿童的内在发展规律。',
+    keywords: ['有准备的环境', '敏感期', '自由与秩序', '独立性', '内在动机'],
+    methodology: {
+      core: '跟随儿童——尊重孩子的内在发展节奏',
+      principles: [
+        '儿童具有吸收性心智，通过环境自然学习',
+        '敏感期：抓住不同阶段的学习窗口期',
+        '有准备的环境：为孩子创造适合探索的空间',
+        '自由选择中建立秩序和自律',
+        '成人是观察者和引导者，而非控制者'
+      ],
+      tools: ['敏感期观察表', '家庭环境改造清单', '日常生活练习', '感官教具活动', '工作循环设计'],
+      quote: '"教育不是老师做了什么，而是人类自然发展的过程。"'
+    },
+    quickQuestions: ['什么是敏感期？错过了怎么办？', '如何在家打造蒙氏环境？', '孩子3岁该培养什么能力？', '孩子不肯自己做事怎么办？']
+  },
+  {
+    id: 'yinjianli',
+    name: '尹建莉',
+    nameEn: 'Yin Jianli',
+    title: '《好妈妈胜过好老师》作者 | 教育学者',
+    category: 'freedom',
+    school: '自由成长派',
+    schoolColor: '#66bb6a',
+    avatar: '📖',
+    avatarBg: 'linear-gradient(135deg, #ec407a, #d81b60)',
+    desc: '倡导"不管是最好的管"，强调给孩子自由和信任，反对过度干预。用实践证明宽松教育出优秀孩子。',
+    keywords: ['不管是最好的管', '自由的孩子最自觉', '有心无痕', '快乐学习', '信任孩子'],
+    methodology: {
+      core: '不管是最好的管——用信任和自由激发孩子内驱力',
+      principles: [
+        '不要用学习作为惩罚手段',
+        '给孩子自由，自由的孩子最自觉',
+        '有心无痕：教育融入生活细节',
+        '不用奖惩控制孩子，激发内在动机',
+        '做家长需要智慧，而非权威'
+      ],
+      tools: ['大量阅读法', '自主学习空间', '平等对话', '让孩子参与决策', '减少不必要的管控'],
+      quote: '"自由的孩子最自觉，被尊重的孩子最听话。"'
+    },
+    quickQuestions: ['孩子不爱学习怎么办？', '如何培养孩子的阅读习惯？', '要不要给孩子报很多兴趣班？', '管得少孩子会学坏吗？']
+  },
+  {
+    id: 'limeijin',
+    name: '李玫瑾',
+    nameEn: 'Li Meijin',
+    title: '犯罪心理学家 | 中国人民公安大学教授',
+    category: 'psychology',
+    school: '心理养育派',
+    schoolColor: '#ab47bc',
+    avatar: '🔍',
+    avatarBg: 'linear-gradient(135deg, #ab47bc, #7b1fa2)',
+    desc: '从犯罪心理学逆推家庭教育，强调0-6岁情感依恋和12岁前规则意识的关键性。',
+    keywords: ['心理养育', '情感依恋', '规则意识', '性格培养', '心理资本'],
+    methodology: {
+      core: '心理养育重于物质养育——6岁前是人格奠基期',
+      principles: [
+        '0-3岁建立安全依恋，有养才有育',
+        '3-6岁建立规则意识——对孩子说不的黄金期',
+        '父母的情绪修养决定孩子的情绪起点',
+        '性格比能力重要，心理资本决定人生走向',
+        '12岁前的养育方式决定青春期表现'
+      ],
+      tools: ['依恋关系测评', '规则建立法（克制任性训练）', '延迟满足练习', '情绪示范法', '共情-设限-引导三步法'],
+      quote: '"孩子的问题，往往是大人的问题。12岁之前你不管，12岁之后你管不了。"'
+    },
+    quickQuestions: ['孩子任性哭闹怎么办？', '几岁开始给孩子立规矩？', '青春期孩子叛逆怎么办？', '如何建立安全依恋关系？']
+  },
+  {
+    id: 'sunyunxiao',
+    name: '孙云晓',
+    nameEn: 'Sun Yunxiao',
+    title: '中国家庭教育学会副会长 | 研究员',
+    category: 'habit',
+    school: '习惯塑造派',
+    schoolColor: '#29b6f6',
+    avatar: '📝',
+    avatarBg: 'linear-gradient(135deg, #29b6f6, #0288d1)',
+    desc: '提出"好习惯成就孩子一生"，强调家庭教育的本质是生活教育，倡导培养健康人格。',
+    keywords: ['习惯养成', '生活教育', '健康人格', '亲子关系', '自主性'],
+    methodology: {
+      core: '教育的核心是培养健康人格，家庭教育的本质是生活教育',
+      principles: [
+        '家庭教育不是学校教育的延伸',
+        '好习惯是健康人格的基础',
+        '关系好坏决定教育成败',
+        '培养主动性和自制力',
+        '让家庭更像家庭，而非第二课堂'
+      ],
+      tools: ['21天习惯养成法', '家务劳动计划', '亲子运动方案', '阅读习惯培养', '五个尊重原则'],
+      quote: '"家校合作的方向不是让家庭变成学校，而是让家庭更像家庭。"'
+    },
+    quickQuestions: ['如何培养孩子好习惯？', '孩子做事不主动怎么办？', '怎么让孩子爱做家务？', '亲子关系不好如何修复？']
+  },
+  {
+    id: 'dreikurs',
+    name: '鲁道夫·德雷克斯',
+    nameEn: 'Rudolf Dreikurs',
+    title: '阿德勒学派实践先驱 | 精神科医师',
+    category: 'positive',
+    school: '正面管教派',
+    schoolColor: '#6c63ff',
+    avatar: '🎯',
+    avatarBg: 'linear-gradient(135deg, #5c6bc0, #3949ab)',
+    desc: '《孩子：挑战》作者，将阿德勒理论落地为家庭教育实践，提出"错误行为四目的"和自然后果法。',
+    keywords: ['错误目的', '自然后果', '相互尊重', '归属感', '鼓励vs表扬'],
+    methodology: {
+      core: '理解孩子行为背后的目的，用相互尊重替代权力之争',
+      principles: [
+        '孩子所有行为都有目的：寻求关注、权力之争、报复、自暴自弃',
+        '利用自然后果让孩子学习',
+        '避免权力之争——赢了战斗输了战争',
+        '鼓励≠表扬，鼓励关注努力和进步',
+        '民主平等的家庭氛围培养合作精神'
+      ],
+      tools: ['错误目的辨识表', '自然后果vs逻辑后果', '鼓励语模板', '家庭会议流程', '日常惯例'],
+      quote: '"一个行为不当的孩子，是一个失去信心的孩子。"'
+    },
+    quickQuestions: ['孩子行为的四个目的是什么？', '什么是自然后果？', '鼓励和表扬有什么区别？', '孩子总想和我对着干怎么办？']
+  },
+  {
+    id: 'siegel',
+    name: '丹尼尔·西格尔',
+    nameEn: 'Daniel J. Siegel',
+    title: '全脑教养法创始人 | 神经科学家',
+    category: 'emotion',
+    school: '情绪教练派',
+    schoolColor: '#ffa726',
+    avatar: '🧩',
+    avatarBg: 'linear-gradient(135deg, #ff8a65, #e64a19)',
+    desc: '将脑科学融入育儿，提出"全脑教养法"，教父母理解孩子大脑发育规律来科学养育。',
+    keywords: ['全脑教养', '左右脑整合', '上下脑联结', '联结再纠正', '心智视窗'],
+    methodology: {
+      core: '理解孩子的大脑发育规律，先联结再纠正',
+      principles: [
+        '整合左右脑：聆听感受（右脑）+ 逻辑引导（左脑）',
+        '联结上下脑：安抚情绪脑后再启动理性脑',
+        '先联结再纠正（Connect then Redirect）',
+        '把危机变成大脑成长的机会',
+        '记忆整合：帮孩子叙述和理解经历'
+      ],
+      tools: ['手掌大脑模型', '联结-纠正两步法', '讲故事整合法', '心智视窗容忍度', 'SIFT情绪觉察法'],
+      quote: '"孩子发脾气的时候，正是大脑最需要你帮助的时候。"'
+    },
+    quickQuestions: ['什么是联结再纠正？', '孩子崩溃时怎么安抚？', '如何帮孩子整合左右脑？', '讲故事真能帮助孩子？']
+  }
+];
+
+// Render expert cards
+function renderExperts(filter = 'all') {
+  const grid = document.getElementById('expertsGrid');
+  grid.innerHTML = '';
+  
+  const filtered = filter === 'all' ? experts : experts.filter(e => e.category === filter);
+  
+  filtered.forEach(expert => {
+    const card = document.createElement('div');
+    card.className = 'expert-card';
+    card.onclick = () => openChat(expert);
+    
+    card.innerHTML = `
+      <div class="expert-avatar" style="background: ${expert.avatarBg}">${expert.avatar}</div>
+      <div class="expert-name">${expert.name}</div>
+      <div class="expert-title">${expert.title}</div>
+      <span class="expert-school" style="background: ${expert.schoolColor}20; color: ${expert.schoolColor}; border: 1px solid ${expert.schoolColor}40">${expert.school}</span>
+      <p class="expert-desc">${expert.desc}</p>
+      <div class="expert-keywords">
+        ${expert.keywords.map(k => `<span class="keyword">${k}</span>`).join('')}
+      </div>
+      <button class="chat-btn">💬 开始对话</button>
+    `;
+    
+    grid.appendChild(card);
+  });
+}
+
+function filterExperts(category) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+  renderExperts(category);
+}
+
+// Chat functionality
+let currentExpert = null;
+
+function openChat(expert) {
+  currentExpert = expert;
+  document.getElementById('chatModal').classList.add('active');
+  document.getElementById('chatAvatar').style.background = expert.avatarBg;
+  document.getElementById('chatAvatar').textContent = expert.avatar;
+  document.getElementById('chatName').textContent = expert.name;
+  document.getElementById('chatTitle').textContent = expert.title;
+  
+  const messages = document.getElementById('chatMessages');
+  messages.innerHTML = '';
+  
+  // Welcome message
+  const greeting = generateGreeting(expert);
+  addMessage(greeting, 'bot');
+  
+  // Quick questions
+  const qArea = document.getElementById('quickQuestions');
+  qArea.innerHTML = '';
+  expert.quickQuestions.forEach(q => {
+    const btn = document.createElement('button');
+    btn.className = 'quick-q';
+    btn.textContent = q;
+    btn.onclick = () => {
+      document.getElementById('chatInput').value = q;
+      sendMessage();
+    };
+    qArea.appendChild(btn);
+  });
+}
+
+function closeChat() {
+  document.getElementById('chatModal').classList.remove('active');
+}
+
+function addMessage(text, type) {
+  const messages = document.getElementById('chatMessages');
+  const msg = document.createElement('div');
+  msg.className = `message ${type}`;
+  msg.textContent = text;
+  messages.appendChild(msg);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function generateGreeting(expert) {
+  const greetings = {
+    'nelsen': `您好！我是简·尼尔森，正面管教的创始人。我相信每个孩子的"不良行为"背后，都藏着对归属感和价值感的渴望。\n\n我的核心理念是"和善与坚定并行"——既不惩罚也不骄纵。请告诉我您遇到的育儿困惑，让我们一起找到尊重孩子的解决方案。`,
+    'gordon': `您好！我是托马斯·戈登，P.E.T.父母效能训练的创始人。我毕生致力于帮助父母学会真正有效的沟通。\n\n记住：当您学会倾听，孩子自然学会表达。请告诉我您和孩子之间的沟通困难，我会用积极倾听和"我-信息"帮助您。`,
+    'ginott': `您好！我是海姆·吉诺特。我始终相信"光有爱是不够的，好的父母需要技巧"。\n\n与孩子沟通的核心密码是：针对感受做出回应，而非针对行为。请分享您的困扰，我会帮您找到打开孩子心门的钥匙。`,
+    'gottman': `您好！我是约翰·戈特曼。通过36年追踪研究3000个家庭，我发现情绪管理训练型的父母能培养出最健康、最快乐的孩子。\n\n情绪化时刻不是危机，而是教育的最佳时机。告诉我孩子的情绪问题，让我教您如何做孩子的"情绪教练"。`,
+    'montessori': `您好！我是玛利亚·蒙台梭利。我用一生证明：教育不是灌输，而是点燃——每个孩子都有自我发展的内在力量。\n\n请记住"跟随儿童"。告诉我您的孩子现在几岁，遇到了什么情况，我来帮您解读孩子的内在需求。`,
+    'yinjianli': `您好！我是尹建莉。我的教育理念很简单：不管是最好的管。\n\n我用培养女儿的16年经验告诉千万家长——自由的孩子最自觉，被信任的孩子最自律。给孩子空间，远比控制他们更有效。请说说您的困惑。`,
+    'limeijin': `您好！我是李玫瑾教授。作为犯罪心理学研究者，我从无数案例中逆推出一个结论：人的心理问题，根源几乎都在早年养育。\n\n6岁前有没有建立好依恋关系和规则意识，决定了孩子一生的底色。请告诉我孩子多大、遇到什么问题？`,
+    'sunyunxiao': `您好！我是孙云晓。研究家庭教育40年，我最深的体悟是：家庭教育的本质是生活教育，好习惯成就孩子一生。\n\n家庭不要变成学校的延伸，让家庭更像家庭。告诉我您想培养孩子哪方面的习惯或能力？`,
+    'dreikurs': `您好！我是鲁道夫·德雷克斯。我继承了阿德勒的智慧：一个行为不当的孩子，是一个失去信心的孩子。\n\n理解孩子"犯错"背后真正想要的是什么——是关注、权力、报复还是逃避？这是解决问题的第一步。请描述孩子的行为，我来帮您分析。`,
+    'siegel': `您好！我是丹尼尔·西格尔，一名神经科学家。我将大脑科学带入育儿领域，因为当您理解孩子的大脑，一切行为都有了解释。\n\n核心原则：先联结（Connect），再纠正（Redirect）。当孩子情绪崩溃时，他的"上层大脑"已经离线，此时说理毫无意义。请告诉我您的情况。`
+  };
+  return greetings[expert.id] || '您好！请告诉我您的育儿困惑。';
+}
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  
+  addMessage(text, 'user');
+  input.value = '';
+  
+  // Show typing
+  const messages = document.getElementById('chatMessages');
+  const typing = document.createElement('div');
+  typing.className = 'typing-indicator';
+  typing.style.display = 'block';
+  typing.innerHTML = '<span></span><span></span><span></span>';
+  messages.appendChild(typing);
+  messages.scrollTop = messages.scrollHeight;
+  
+  setTimeout(() => {
+    typing.remove();
+    const response = generateResponse(text, currentExpert);
+    addMessage(response, 'bot');
+  }, 800 + Math.random() * 1200);
+}
+
+function generateResponse(question, expert) {
+  const q = question.toLowerCase();
+  const m = expert.methodology;
+  
+  // Generic response patterns based on expert's methodology
+  if (q.includes('发脾气') || q.includes('哭闹') || q.includes('情绪') || q.includes('崩溃') || q.includes('生气')) {
+    const emotionResponses = {
+      'nelsen': `当孩子发脾气时，请先记住：这不是故意跟您作对，而是在用错误的方式表达需求。\n\n建议您：\n1. 先使用"积极暂停"——和孩子一起去一个舒适的角落冷静（注意：这不是惩罚角！）\n2. 等双方都冷静后，用好奇心询问："你刚才感觉怎样？发生了什么？"\n3. 共同寻找解决方案\n\n记住：和善是尊重孩子，坚定是尊重自己和情境。两者同时做到，才是正面管教。`,
+      'gordon': `面对孩子的情绪，第一步是判断"问题归属"——这是谁的问题？如果是孩子的困扰（比如委屈、受挫），您需要用"积极倾听"：\n\n1. 放下您的想法和评判\n2. 全身心关注孩子\n3. 用接纳性语言回馈："看起来你很难过/很生气"\n4. 不要急于给建议或否定感受\n\n当孩子感受到被理解，情绪自然会消退。切记避免12个沟通绊脚石：命令、威胁、说教、分析等。`,
+      'ginott': `当孩子发脾气时，最重要的是：针对感受做出回应，而不是纠正行为。\n\n错误做法：\n"别哭了！""这有什么好生气的？""你怎么又发脾气！"\n\n正确做法：\n"我看到你很生气/难过。"\n"这件事让你很不开心是吗？"\n"遇到这种情况，确实会让人不舒服。"\n\n先接纳情绪，再讨论行为。当孩子感觉被理解时，他才有能力开始思考解决方案。`,
+      'gottman': `太好了，这正是情绪教练发挥作用的时刻！请按照情绪管理五步法操作：\n\n1. 觉察情绪：注意到孩子（和自己）情绪变化的信号\n2. 抓住时机：将这个情绪时刻视为亲密和教导的机会\n3. 倾听确认：共情验证孩子的感受——"你现在很生气对吗？"\n4. 帮助标注：教孩子为情绪命名——"你感到的是失望还是愤怒？"\n5. 设限+引导：设定行为边界，一起寻找解决方案\n\n记住：所有情绪都是可以的，但不是所有行为都是可以的。`,
+      'montessori': `从蒙台梭利的视角来看，孩子发脾气往往是因为他的内在秩序感被打乱了。\n\n几个可能的原因：\n• 环境超出了他的掌控能力\n• 正处于某个敏感期但需求未被满足\n• 他想自己做某件事但受到了阻碍\n\n建议：\n1. 蹲下来，平视孩子\n2. 用平静的声音确认他的感受\n3. 在他准备好之后，给他有限的选择（"你想先做A还是先做B？"）\n4. 反思环境是否需要调整以适合他当前的发展水平`,
+      'yinjianli': `孩子发脾气，家长首先要问自己：是不是我管得太多了？\n\n很多时候，孩子的情绪爆发是因为被压抑太久——被控制太多、被要求太多、没有自主权。\n\n建议：\n1. 不要在孩子情绪中和他对抗，给他空间\n2. 反思：孩子今天是不是承受了太多"不可以"？\n3. 日常中增加孩子的自主选择权\n4. 情绪过后，简单说一句"妈妈/爸爸理解你"就好\n\n给孩子信任和空间，比强行纠正更有效。`,
+      'limeijin': `关于孩子发脾气，首先要看孩子的年龄：\n\n如果是3岁以内：这是正常的，孩子还没有语言能力来表达复杂感受，哭闹是他唯一的方式。此时最重要的是安全地抱着他，让他知道"无论你怎样，妈妈/爸爸都在"。\n\n如果是3-6岁：这是建立规则意识的黄金期。当孩子以哭闹要挟时：\n1. 保持温和但坚定\n2. 可以说"你哭我理解，但这件事不可以"\n3. 不要妥协，也不要打骂\n4. 等他哭完，再平静地重复规则\n\n6岁前建立好规则，12岁后才不会失控。`,
+      'sunyunxiao': `孩子发脾气，我们首先要反思亲子关系的质量。\n\n好的亲子关系具有五大原则：相互尊重、理解、信任、帮助、学习。如果孩子经常发脾气，可能说明：\n1. 他感受到不被理解\n2. 家庭氛围过于压抑或过于放纵\n3. 日常缺乏表达渠道\n\n建议从改善关系开始：\n• 每天至少15分钟专注陪伴\n• 倾听而非说教\n• 允许犯错，在错误中引导成长\n\n关系好了，教育才能真正发生。`,
+      'dreikurs': `当孩子发脾气时，我需要您帮我判断他的"错误目的"：\n\n1. 寻求过度关注——您的感受是"烦"：他可能只是想让您看到他\n2. 争夺权力——您的感受是"被激怒"：他想证明"你管不了我"\n3. 报复——您的感受是"受伤"：他觉得自己先被伤害了\n4. 自暴自弃——您的感受是"绝望"：他放弃了\n\n确定目的后，我们才能对症下药。比如寻求关注的孩子，需要在他不发脾气时给予足够的"有意义的关注"。请描述更具体的场景，我来帮您辨别。`,
+      'siegel': `从脑科学角度来解释：当孩子发脾气时，他的"下层大脑"（情绪脑、战斗/逃跑反应）完全接管了控制权，而"上层大脑"（理性思考、自我控制）已经"离线"了。\n\n所以此时讲道理完全无效！\n\n正确做法——"联结再纠正"：\n1. 联结（Connect）：蹲下来、温柔的眼神、肢体接触、确认感受\n2. 等上层大脑重新"上线"（可能需要几分钟）\n3. 纠正（Redirect）：这时才可以讨论规则、解决方案\n\n想象用手掌模型：手指盖住拇指=理性脑覆盖情绪脑。发脾气=手指弹开了。您需要帮他把"手指"重新合上。`
+    };
+    return emotionResponses[expert.id] || `根据${expert.name}的${m.core}理念，面对孩子的情绪时，最重要的是${m.principles[0]}。\n\n建议使用工具：${m.tools.slice(0,3).join('、')}。\n\n${m.quote}`;
+  }
+  
+  if (q.includes('规矩') || q.includes('规则') || q.includes('界限') || q.includes('不听话') || q.includes('管教')) {
+    return `从${expert.name}的视角来看——${m.core}\n\n关于规则和界限，核心原则是：\n• ${m.principles[0]}\n• ${m.principles[1]}\n\n推荐使用的工具/方法：\n${m.tools.map(t => '• ' + t).join('\n')}\n\n${m.quote}\n\n请告诉我具体场景，我给您更针对性的建议。`;
+  }
+  
+  if (q.includes('学习') || q.includes('作业') || q.includes('成绩') || q.includes('不爱学')) {
+    return `作为${expert.name}，关于学习问题，我的核心观点是：${m.core}\n\n学习困难往往不是智力问题，而是心理需求或关系问题。\n\n建议：\n• ${m.principles[2] || m.principles[0]}\n• ${m.principles[3] || m.principles[1]}\n\n记住：${m.quote}\n\n如果您能描述更具体的场景（孩子几岁？怎样的表现？），我可以给出更精准的指导。`;
+  }
+  
+  if (q.includes('手机') || q.includes('游戏') || q.includes('屏幕') || q.includes('沉迷')) {
+    return `关于电子产品/游戏问题，${expert.name}的观点是：\n\n这个问题的根本不在于"管住手机"，而在于：${m.principles[0]}\n\n具体建议：\n1. 先修复关系——如果孩子觉得"只有游戏理解我"，说明亲子联结出了问题\n2. 理解需求——游戏满足了孩子什么？（成就感？社交？逃避？）\n3. 共同协商规则——用${m.tools[0]}等方法，让孩子参与决策\n4. 提供替代满足——丰富现实生活的体验\n\n${m.quote}\n\n请告诉我孩子的年龄和具体情况。`;
+  }
+  
+  // Default comprehensive response
+  return `作为${expert.name}，基于我的核心理念——"${m.core}"，我来回应您的问题。\n\n首先，我想强调几个关键原则：\n• ${m.principles[0]}\n• ${m.principles[1]}\n• ${m.principles[2] || ''}\n\n在实践中，您可以尝试这些工具：\n${m.tools.slice(0, 3).map(t => '• ' + t).join('\n')}\n\n${m.quote}\n\n如果您能描述更具体的场景（孩子年龄、具体行为、您的感受），我可以给出更有针对性的建议。`;
+}
+
+// Initialize
+renderExperts();
+</script>
+</body>
+</html>
